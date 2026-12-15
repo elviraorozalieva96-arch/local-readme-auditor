@@ -1,0 +1,29 @@
+#!/bin/sh
+
+# Ищем все .md файлы, игнорируя папку .opencode
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.md$' | grep -v '.opencode/')
+
+if [ -z "$STAGED_FILES" ]; then
+    exit 0
+fi
+
+echo "🤖 AI Auditor: Checking README files..."
+echo "----------------------------------------"
+
+for FILE in $STAGED_FILES; do
+    echo "Checking: $FILE"
+    CONTENT=$(cat "$FILE")
+    RESULT=$(ollama run qwen2.5-coder:7b "You are a strict README auditor. Read this text: '$CONTENT'. Check for: Installation, Usage, License, Contributing. If ANY section is missing, output exactly the word 'BLOCK'. If everything is present, output exactly the word 'OK'.")
+    
+    if echo "$RESULT" | grep -qi "BLOCK"; then
+        echo "❌ Audit FAILED for $FILE: Missing sections detected."
+        echo "Please fix the README before committing."
+        exit 1
+    else
+        echo "✅ Audit PASSED for $FILE."
+    fi
+done
+
+echo "----------------------------------------"
+echo "✅ All README files passed the AI audit."
+exit 0
