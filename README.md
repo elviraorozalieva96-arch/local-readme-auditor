@@ -5,9 +5,9 @@ A fully local, zero-cost AI assistant for auditing `README.md` documentation usi
 ## Installation
 
 1. Install [Ollama](https://ollama.com) and pull the model:
-   ```bash
+   
    ollama pull qwen2.5-coder:7b
-   ```
+   
 2. Copy `hooks/pre-commit` to `.git/hooks/pre-commit` and make it executable.
 
 ## Usage
